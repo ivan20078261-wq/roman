@@ -36,8 +36,11 @@ void colorTerminal() {
     std::string respuesta;
     do {
         std::cout << "No se pudo detectar el color del terminal." << std::endl;
-        std::cout << "¿Tu terminal tiene fondo oscuro o claro? (dark/light): ";
-        std::cin >> respuesta;
+        std::cout << "¿Tu terminal tiene fondo oscuro o claro? (dark/light): " << std::flush;
+        if (!(std::cin >> respuesta)) {
+            terminalBlack = true;
+            return;
+        }
     } while (respuesta != "dark" && respuesta != "light");
     terminalBlack = (respuesta == "dark");
     std::string configDir = std::string(getenv("HOME")) + "/.config/roman";
@@ -74,6 +77,28 @@ paletaColores paletaClara = {
     }
 
 };
+void clip(const std::string &texto){
+    std::string cmd;
+    if (getenv("WAYLAND_DISPLAY")) {
+    cmd = "wl-copy";
+    }else{
+        cmd = "xclip -selection clipboard";
+    };
+    FILE *pipe = popen(cmd.c_str(), "w");
+    if (!pipe) {
+        std::cout << "✗ Error: instala "
+                       << (getenv("WAYLAND_DISPLAY") ? "wl-clipboard" : "xclip")
+                       << std::endl;
+             return;
+    };
+    fwrite(texto.c_str(),1, texto.size(), pipe);
+    int status = pclose(pipe);
+    if (status == 0){
+           std::cout << "✓ Copiado: " << texto << std::endl;
+    } else{
+           std::cout << "✗ Error al copiar" << std::endl;
+    }
+}
 void escritor(const std::string &texto, int delay = 10000) {
     for (char c : texto) {
         std::cout << c << std::flush;
@@ -125,8 +150,11 @@ void ayuda(const paletaColores &paleta) {
               << "\033[0m"
               << "      Muestra los archivos en formato de árbol" << std::endl;
     std::cout << "  " << paleta.comando<< "roman --ayuda"
-              << "\033[0m"
-              << "         Muestra esta información de ayuda" << std::endl;
+               << "\033[0m"
+               << "         Muestra esta información de ayuda" << std::endl;
+    std::cout << "  " << paleta.comando << "roman --copiar <archivo>"
+               << "\033[0m"
+               << "  Copia la ruta absoluta al portapapeles" << std::endl;
     std::cout << std::endl;
 
     std::cout << paleta.subAcento<< "Ejemplo:" << "\033[0m" << std::endl;
@@ -150,7 +178,13 @@ int main(int argc, char *argv[]) {
         } else if (arg == "--ayuda") {
             ayuda(paleta);
             mostrar = true;
-        } else {
+        }else if (arg == "--copiar") {
+            if (i + 1 < argc) {
+                   i++;
+                   clip(fs::absolute(argv[i]).string());
+                   mostrar = true;
+            };
+        }else {
             ruta = arg;
         }
     }
