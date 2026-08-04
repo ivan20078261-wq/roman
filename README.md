@@ -39,10 +39,11 @@ chmod +x install_roman.sh
 ## Uso
 
 ```bash
-roman                  # Archivos del directorio actual
-roman ./src            # Archivos de una ruta específica
-roman --arbol          # Vista en formato árbol
-roman --ayuda          # Información de ayuda
+roman [ruta]              # Muestra los archivos en la ruta indicada
+roman --arbol [ruta]      # Muestra los archivos en formato de árbol
+roman --tabla [ruta]      # Muestra los archivos en tabla con detalles
+roman --ayuda             # Muestra información de ayuda
+roman --copiar <archivo>  # Copia la ruta absoluta al portapapeles
 ```
 
 ### Ejemplos
@@ -57,9 +58,38 @@ roman /home
 # Ver estructura de proyecto en árbol
 roman --arbol
 
+# Ver detalles en tabla (tamaño, permisos, fecha, estado git)
+roman --tabla
+
+# Copiar ruta de un archivo al portapapeles
+roman --copiar ./src/main.cpp
+
 # Ver ayuda
 roman --ayuda
 ```
+
+### Tabla de detalles
+
+El modo `--tabla` muestra información extendida de cada archivo:
+- **Nombre** con icono según tipo de archivo
+- **Tamaño** en formato legible (B, KB, MB, GB)
+- **Estado Git** (modificado, nuevo, eliminado, sin track, limpio)
+- **Fecha de modificación**
+
+### Configuración del terminal
+
+La primera vez que ejecutes `roman`, te preguntará si tu terminal tiene fondo oscuro o claro. Esta configuración se guarda en `~/.config/roman/config` y se aplica automáticamente en futuras ejecuciones.
+
+---
+
+## Características
+
+- Iconos con Nerd Font para diferentes tipos de archivos
+- Colores adaptativos (tema oscuro y claro)
+- Integración con Git para mostrar estado de archivos
+- Copia de rutas al portapapeles (soporta Wayland y X11)
+- Tabla de detalles con tamaño, permisos y fechas
+- Formato árbol con colores por nivel de profundidad
 
 ---
 
